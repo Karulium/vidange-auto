@@ -18,3 +18,8 @@ la mémoire de la carte est copiée sur le Pi pour pouvoir revenir en arrière. 
 et le message donne les lignes où il reste. Pour finir un fichier : mettre les vraies broches (plan de câblage),
 les vrais pas par mm et les vitesses, puis enlever chaque mot `EXEMPLE`. Le simulateur et les tests, eux, peuvent
 toujours se servir des fichiers d'exemple. (« exemple » en minuscules, comme « par exemple », ne bloque rien.)
+
+**Agitateur seul au mur, sans Pi** (tâche 46) : `agitateur_seul.yaml` (carte n° 3, dérivé de `mycelium_lavage.yaml`,
+reste un EXEMPLE) et ses 8 macros dans `agitateur_seul/`. Mise en route et emploi :
+[`essai-agitateur-seul.md`](essai-agitateur-seul.md). Une même valeur (courant des mors, StallGuard, pas par mm)
+se corrige dans les deux fichiers.

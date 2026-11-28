@@ -1855,3 +1855,14 @@ passent **avant le solveur (tâche 23)**, qui a besoin des gestes de tous les mo
   espèce), pas de bloc pour un seau « défaut » ; lien avec le traitement thermique du fût ; correspondance des
   formats A-D avec les types de seaux de la culture (petite table dans l'admin) ; alerte Telegram sur une fuite
   d'ozone ; photos choisies.
+- [x] 46. Agitateur autonome au mur, sans Pi (choix de Karulium du 28/11/2026). — Sonnet. La même tête que dans la
+  machine (fiche Mycélium + porte-bocal : NEMA 34 de la manivelle sur HBS86H, mors sur TMC2209, demi-tour par pont
+  en H), vissée au mur de l'atelier, commandée seulement par la carte n° 3, au téléphone par la WebUI de FluidNC.
+  Sert à valider le concept et à casser les grains de la production actuelle (ensemencement manuel des seaux) ;
+  les pièces resservent ensuite telles quelles dans la machine. Sécurité câblée (coup-de-poing → relais de sécurité
+  → K1 48 V, K2 24 V) : le logiciel ne protège rien. Détails mécaniques : `ajout-mycelium/agitateur-autonome-27-11/
+  a-acheter-et-monter.md`. Fait : `fluidnc/agitateur_seul.yaml` (EXEMPLE, dérivé de `mycelium_lavage.yaml`, mêmes
+  axes A et Y, mêmes sorties du demi-tour, sans ruban ni lavage ; Wi-Fi en point d'accès, aucun mot de passe dans
+  le dépôt) ; 8 macros G-code dans `fluidnc/agitateur_seul/` (serrer, ouvrir, casser fort, doux, arrêt en haut,
+  marquer le haut, retourner, redresser), chiffres du Pi avec leur source ; `pi/tests/test_agitateur_seul.py` ;
+  procédure pas à pas `fluidnc/essai-agitateur-seul.md` (testé sur le vrai matériel : non).
