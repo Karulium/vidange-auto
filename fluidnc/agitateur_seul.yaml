@@ -1,0 +1,137 @@
+# Réglages FluidNC de la carte n° 3 pour l'AGITATEUR SEUL, vissé au mur de l'atelier, SANS Pi
+# (tâche 46, choix de Karulium du 28/11/2026).
+#
+# ATTENTION : EXEMPLE. Ne PAS envoyer ce fichier à la vraie carte avant d'avoir mis les vraies
+# broches (plan de câblage) et les vrais pas par mm. Il est DÉRIVÉ de mycelium_lavage.yaml : les
+# axes A (manivelle) et Y (mors), l'UART du TMC2209, le palpeur, les sorties du demi-tour et les
+# deux entrées du porte-bocal ont les MÊMES broches et les MÊMES réglages (un test le vérifie), pour
+# que les pièces resservent telles quelles dans la machine. Quand les vraies valeurs sont
+# trouvées ici, les reporter dans mycelium_lavage.yaml (et inversement).
+#
+# Ce qui est retiré, car sans objet hors machine : l'axe X (ruban du Micropore), la pompe, l'eau,
+# la vanne de vidange, le jet d'air, la vanne des rampes (lavage), le flotteur du lavage.
+# Il n'y a PAS de Pi : rien ne fait la prise d'origine de la manivelle ni le serrage à sa place.
+# Tout se fait avec les macros du dossier fluidnc/agitateur_seul/ (voir
+# fluidnc/essai-agitateur-seul.md) :
+#   - mors : « $HY » les ouvre sur leur fin de course ; le serrage est le palpage G38.3 sur la sortie
+#     DIAG de StallGuard, comme le Pi (vidange/porte_bocal/porte_bocal.py) ;
+#   - manivelle : pas de prise d'origine (même raison que dans mycelium_lavage.yaml : FluidNC ne
+#     sait pas prendre le milieu d'une zone). On pose la manivelle en haut À LA MAIN, puis la macro
+#     « marquer_haut » dit à FluidNC « ici, c'est 0 ». Les macros d'agitation font des tours entiers
+#     et reviennent donc au même angle. Précision bien moindre que celle du Pi.
+#   - AUCUNE sécurité ici : coup-de-poing → relais de sécurité → K1 (48 V) et K2 (24 V), câblés.
+#
+# Wi-Fi : POINT D'ACCÈS (la carte crée son propre réseau, le téléphone s'y connecte). Choix expliqué
+# dans fluidnc/essai-agitateur-seul.md. Les réglages Wi-Fi de FluidNC ne sont pas dans ce fichier :
+# ils se tapent une fois, dans le terminal de la WebUI ou par l'USB, et restent dans la mémoire de
+# la carte. NOM ET MOT DE PASSE DU RÉSEAU : jamais dans le dépôt, à choisir et à noter à la main.
+
+name: "Agitateur seul - carte 3 (EXEMPLE)"
+board: "ESP32 6 axes, pilotes externes (EXEMPLE)"
+
+stepping:
+  engine: RMT
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 2
+  disable_delay_us: 0
+
+start:
+  must_home: false
+
+axes:
+  shared_stepper_disable_pin: NO_PIN
+
+  y:
+    # EXEMPLE : 200 pas × 16 micro-pas par tour, vis gauche-droite au pas de 2 mm (l'écart se
+    # ferme de 4 mm par tour) → 800 pas par mm d'écart.
+    steps_per_mm: 800
+    max_rate_mm_per_min: 1500
+    acceleration_mm_per_sec2: 100
+    max_travel_mm: 23
+    soft_limits: true
+    homing:
+      # 0 : jamais avec « $H » ; seulement « $HY » (macro « ouvrir » et début de « serrer »).
+      cycle: 0
+      positive_direction: true
+      mpos_mm: 103
+      feed_mm_per_min: 100
+      seek_mm_per_min: 600
+      settle_ms: 250
+    motor0:
+      # EXEMPLE de broche : fdc_mors_ouverts.
+      limit_pos_pin: gpio.35:low
+      hard_limits: false
+      pulloff_mm: 1
+      tmc_2209:
+        uart_num: 1
+        addr: 0
+        r_sense_ohms: 0.11
+        # Courant de serrage : EXEMPLE, à régler à l'essai (le bocal ne glisse pas, ne casse pas).
+        run_amps: 0.6
+        hold_amps: 0.5
+        microsteps: 16
+        # Sensibilité de StallGuard : EXEMPLE, à régler à l'essai.
+        stallguard: 20
+        stallguard_debug: false
+        toff_disable: 0
+        toff_stealthchop: 5
+        toff_coolstep: 3
+        run_mode: StallGuard
+        homing_mode: CoolStep
+        use_enable: false
+        step_pin: gpio.13
+        direction_pin: gpio.15
+        disable_pin: NO_PIN
+
+  a:
+    # EXEMPLE : 4000 pas par tour sur le HBS86H → 11,111 pas par degré.
+    steps_per_mm: 11.111
+    max_rate_mm_per_min: 108000
+    acceleration_mm_per_sec2: 3600
+    max_travel_mm: 360
+    soft_limits: false
+    motor0:
+      # EXEMPLE de broche : origine_manivelle. Ici elle sert seulement à VOIR l'état du capteur
+      # dans la ligne d'état de la WebUI (« Pn: » : lettre A) ; jamais une butée, pas de homing.
+      limit_neg_pin: gpio.34:low
+      hard_limits: false
+      pulloff_mm: 0
+      standard_stepper:
+        step_pin: gpio.26
+        direction_pin: gpio.27
+        disable_pin: NO_PIN
+
+# Liaison UART avec le TMC2209 des mors. EXEMPLES de broches.
+uart1:
+  txd_pin: gpio.4
+  rxd_pin: gpio.16
+  rts_pin: NO_PIN
+  baud: 115200
+  mode: 8N1
+
+# Palpeur : sortie DIAG (StallGuard) du TMC2209 des mors. EXEMPLE de broche.
+probe:
+  pin: gpio.32:high
+  check_mode_start: true
+
+# Sorties du demi-tour du bocal (mêmes numéros que la machine, pi/reglages/fluidnc.yaml → sorties).
+# EXEMPLES de broches.
+#   digital0 : demi_tour_vers_tete_en_bas ; digital1 : demi_tour_vers_debout (jamais les deux) ;
+#   digital6 : electroaimant_verrou_plateau (EXEMPLE).
+user_outputs:
+  digital0_pin: gpio.2
+  digital1_pin: gpio.5
+  digital6_pin: gpio.22
+
+# Entrées du porte-bocal, visibles dans « Pn: » (mêmes lettres que la machine). EXEMPLES de broches.
+#   macro0 (lettre 0) : verrou_plateau_engage ; macro1 (lettre 1) : inclinaison_bocal.
+control:
+  macro0_pin: gpio.33:low
+  macro1_pin: gpio.25:low
+
+# Aucune macro liée à une broche : ces broches servent seulement à être lues. Les boutons de la
+# WebUI (fichiers de fluidnc/agitateur_seul/) sont réglés dans la WebUI, pas ici.
+macros:
+  macro0: ""
+  macro1: ""

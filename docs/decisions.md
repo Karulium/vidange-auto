@@ -2778,3 +2778,21 @@ Réponses aux questions de la PR 6 du dépôt `Karulium/Karulium` (étape 1 fusi
 2. Seau « défaut » (bocal vide ou cassé) : pas de bloc créé pour lui à l'étape 2 ; il reste visible dans le cycle.
 3. Formats A-D et types de seaux de la culture : une petite table modifiable dans l'admin de l'app (étape 2).
 4. Fuite d'ozone : alerte Telegram comme les autres alertes du logiciel de culture (étape 2).
+
+## Agitateur autonome au mur, tâche 46 (28/11/2026, choix de Karulium ; détails tranchés par Claude, niveau 1)
+
+- Choix de Karulium : un agitateur « seul » (sans Pi), même tête que la machine, commandé par la carte n° 3 seule, au
+  téléphone par la WebUI de FluidNC. But : valider le concept et casser les grains de la production actuelle.
+- Wi-Fi de la carte en point d'accès (ne dépend pas du réseau de l'atelier) ; nom et mot de passe jamais dans le dépôt.
+- Sans Pi, la manivelle « en haut » est posée à la main puis marquée (G92), les macros font des tours entiers ; précision
+  de quelques degrés, perdue à chaque redémarrage de la carte. Pas de contrôle des conditions (manivelle en haut, bocal
+  serré, bocal debout avant d'ouvrir) : c'est l'opérateur qui les vérifie, avec la procédure.
+
+## Agitateur autonome, tâche 46 (28/11/2026, niveau 1, tranché par Claude)
+
+Réponses aux « Questions pour Karulium » de la PR de la tâche 46 :
+1. **Wi-Fi** : point d'accès de la carte (pas besoin du réseau de l'atelier ; la machine doit marcher sans réseau).
+2. **Durée de « Doux »** : 30 s pour commencer (EXEMPLE), ajustée à l'essai.
+3. **Demi-tour** : d'abord le temps fixe ; si le verrou force, on ajoutera l'attente du contact « verrou engagé ».
+4. **« Retourner » / « Redresser »** : gardés, seulement pour l'essai du concept. Ne jamais « Ouvrir » tête en bas
+   (le bocal tomberait) : écrit en gros dans la procédure.
